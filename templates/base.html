@@ -828,7 +828,9 @@
                 }
                 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
                 var targets = document.querySelectorAll('#siteHeader .brand-logo, #dockHome .dock-logo');
-                var target = Array.from(targets).find(function (image) {
+                var candidates = Array.from(targets);
+                if (window.matchMedia('(max-width: 991.98px)').matches) candidates.reverse();
+                var target = candidates.find(function (image) {
                     var rect = image.getBoundingClientRect();
                     return rect.width && rect.height && rect.top >= 0 && rect.bottom <= window.innerHeight;
                 });
@@ -850,17 +852,19 @@
                     { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + (to.width / from.width) + ')', opacity: 1 }
                 ], { duration: 650, easing: 'cubic-bezier(.65, 0, .25, 1)', fill: 'forwards' });
                 flight.finished.then(finish, finish);
+                later(finish, 1000);
             }
 
             video.addEventListener('playing', function () { el.classList.add('is-playing'); });
             video.addEventListener('ended', flyToNavbar);
-            video.addEventListener('error', finish);
-            source.addEventListener('error', finish);
+            video.addEventListener('error', flyToNavbar);
+            source.addEventListener('error', flyToNavbar);
             var play = video.play();
-            if (play && play.catch) play.catch(finish);
+            if (play && play.catch) play.catch(flyToNavbar);
             // slow connection: don't hold visitors on a blank screen
-            later(function () { if (video.currentTime < 0.1) finish(); }, 1200);
-            later(finish, 3500);
+            later(function () { if (video.currentTime < 0.1) flyToNavbar(); }, 1200);
+            later(flyToNavbar, 3500);
+            later(finish, 4500);
 
             el.querySelector('.pl-skip').addEventListener('click', finish);
         })();
