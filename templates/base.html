@@ -788,7 +788,7 @@
             if (!root.classList.contains('pl-on')) { el.remove(); return; }
 
             var video = el.querySelector('video'), source = video.querySelector('source');
-            var SPEED = 1.5; // a little faster than recorded: 6s -> about 4s
+            var SPEED = 2; // A six-second intro plays in about three seconds.
             var timers = [], done = false;
             var later = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
 
@@ -817,8 +817,8 @@
             var play = video.play();
             if (play && play.catch) play.catch(finish);
             // slow connection: don't hold visitors on a blank screen
-            later(function () { if (video.currentTime < 0.1) finish(); }, 2500);
-            later(finish, 8000);
+            later(function () { if (video.currentTime < 0.1) finish(); }, 1500);
+            later(finish, 4500);
 
             el.querySelector('.pl-skip').addEventListener('click', finish);
         })();
