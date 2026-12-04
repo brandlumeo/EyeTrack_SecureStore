@@ -797,7 +797,7 @@
             if (!root.classList.contains('pl-on')) { el.remove(); return; }
 
             var video = el.querySelector('video'), source = video.querySelector('source');
-            var SPEED = 3; // A six-second intro plays in about two seconds.
+            var SPEED = 1.5; // A six-second intro plays in about four seconds.
             var timers = [], done = false, flying = false, flight = null;
             var later = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
 
@@ -863,8 +863,8 @@
             if (play && play.catch) play.catch(flyToNavbar);
             // slow connection: don't hold visitors on a blank screen
             later(function () { if (video.currentTime < 0.1) flyToNavbar(); }, 1200);
-            later(flyToNavbar, 3500);
-            later(finish, 4500);
+            later(flyToNavbar, 5500);
+            later(finish, 6500);
 
             el.querySelector('.pl-skip').addEventListener('click', finish);
         })();
