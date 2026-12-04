@@ -35,7 +35,7 @@
             display: grid; place-items: center; overflow: hidden;
             /* the video's own dark-navy backdrop, so its edges disappear */
             background: #01050b radial-gradient(ellipse at 50% 50%, #061626 0%, #030b15 45%, #01050b 75%);
-            transition: opacity .3s ease;
+            transition: opacity .3s ease, background-color .25s ease;
         }
         #et-preloader video {
             position: absolute; left: 50%; top: 50%; translate: -50% -50%;
@@ -59,6 +59,15 @@
         }
         #et-preloader .pl-skip:hover, #et-preloader .pl-skip:focus-visible { background: rgba(255, 255, 255, .18); border-color: rgba(237, 9, 32, .6); }
         html #et-preloader.is-done { opacity: 0; pointer-events: none; }
+        html.pl-on #et-preloader.is-flying { background: transparent; pointer-events: none; }
+        #et-preloader.is-flying video, #et-preloader.is-flying .pl-skip { opacity: 0; }
+        #et-preloader .pl-flight-logo {
+            position: fixed;
+            width: 80px;
+            height: 90px;
+            object-fit: contain;
+            pointer-events: none;
+        }
     </style>
     <title>{% block title %}Eyetrack Solutions{% endblock %}</title>
     <meta name="description"
@@ -788,8 +797,8 @@
             if (!root.classList.contains('pl-on')) { el.remove(); return; }
 
             var video = el.querySelector('video'), source = video.querySelector('source');
-            var SPEED = 2.5; // A six-second intro plays in about 2.4 seconds.
-            var timers = [], done = false;
+            var SPEED = 3; // A six-second intro plays in about two seconds.
+            var timers = [], done = false, flying = false, flight = null;
             var later = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
 
             // the video loads only when the preloader actually runs
@@ -803,6 +812,7 @@
                 if (done) return;
                 done = true;
                 timers.forEach(clearTimeout);
+                if (flight) flight.cancel();
                 try { video.pause(); } catch (e) { }
                 root.classList.remove('pl-on');
                 el.classList.add('is-done');
@@ -810,8 +820,40 @@
                 document.dispatchEvent(new Event('et:preloader-done'));
             }
 
+            function flyToNavbar() {
+                if (done || flying) return;
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', flyToNavbar, { once: true });
+                    return;
+                }
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+                var targets = document.querySelectorAll('#siteHeader .brand-logo, #dockHome .dock-logo');
+                var target = Array.from(targets).find(function (image) {
+                    var rect = image.getBoundingClientRect();
+                    return rect.width && rect.height && rect.top >= 0 && rect.bottom <= window.innerHeight;
+                });
+                if (!target || typeof video.animate !== 'function') { finish(); return; }
+                flying = true;
+                var logo = target.cloneNode(false);
+                logo.className = 'pl-flight-logo';
+                logo.alt = '';
+                logo.setAttribute('aria-hidden', 'true');
+                logo.style.left = (window.innerWidth / 2 - 40) + 'px';
+                logo.style.top = (window.innerHeight / 2 - 45) + 'px';
+                el.appendChild(logo);
+                el.classList.add('is-flying');
+                var from = logo.getBoundingClientRect(), to = target.getBoundingClientRect();
+                var dx = to.left + to.width / 2 - from.left - from.width / 2;
+                var dy = to.top + to.height / 2 - from.top - from.height / 2;
+                flight = logo.animate([
+                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                    { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + (to.width / from.width) + ')', opacity: 1 }
+                ], { duration: 650, easing: 'cubic-bezier(.65, 0, .25, 1)', fill: 'forwards' });
+                flight.finished.then(finish, finish);
+            }
+
             video.addEventListener('playing', function () { el.classList.add('is-playing'); });
-            video.addEventListener('ended', finish);
+            video.addEventListener('ended', flyToNavbar);
             video.addEventListener('error', finish);
             source.addEventListener('error', finish);
             var play = video.play();
