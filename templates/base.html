@@ -35,11 +35,11 @@
             display: grid; place-items: center; overflow: hidden;
             /* the video's own dark-navy backdrop, so its edges disappear */
             background: #01050b radial-gradient(ellipse at 50% 50%, #061626 0%, #030b15 45%, #01050b 75%);
-            transition: opacity .5s ease;
+            transition: opacity .3s ease;
         }
         #et-preloader video {
             position: absolute; left: 50%; top: 50%; translate: -50% -50%;
-            width: min(1100px, 96vw); height: auto; aspect-ratio: 16 / 9; object-fit: contain;
+            width: min(900px, 84vw); height: auto; aspect-ratio: 16 / 9; object-fit: contain;
             /* soft edges blend into the backdrop and hide the corner watermark */
             -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 58%, transparent 92%);
             mask-image: radial-gradient(50% 50% at 50% 50%, #000 58%, transparent 92%);
@@ -48,7 +48,7 @@
         #et-preloader.is-playing video { opacity: 1; }
         /* portrait phones: let the eye fill the width */
         @media (max-aspect-ratio: 1/1) {
-            #et-preloader video { width: 150vw; max-width: none; }
+            #et-preloader video { width: 125vw; max-width: none; }
         }
         #et-preloader .pl-skip {
             position: absolute; top: max(16px, env(safe-area-inset-top)); right: 18px;
@@ -788,7 +788,7 @@
             if (!root.classList.contains('pl-on')) { el.remove(); return; }
 
             var video = el.querySelector('video'), source = video.querySelector('source');
-            var SPEED = 2; // A six-second intro plays in about three seconds.
+            var SPEED = 2.5; // A six-second intro plays in about 2.4 seconds.
             var timers = [], done = false;
             var later = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
 
@@ -806,7 +806,7 @@
                 try { video.pause(); } catch (e) { }
                 root.classList.remove('pl-on');
                 el.classList.add('is-done');
-                setTimeout(function () { el.remove(); }, 550);
+                setTimeout(function () { el.remove(); }, 350);
                 document.dispatchEvent(new Event('et:preloader-done'));
             }
 
@@ -817,8 +817,8 @@
             var play = video.play();
             if (play && play.catch) play.catch(finish);
             // slow connection: don't hold visitors on a blank screen
-            later(function () { if (video.currentTime < 0.1) finish(); }, 1500);
-            later(finish, 4500);
+            later(function () { if (video.currentTime < 0.1) finish(); }, 1200);
+            later(finish, 3500);
 
             el.querySelector('.pl-skip').addEventListener('click', finish);
         })();
