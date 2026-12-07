@@ -18,9 +18,11 @@
     {# Preloader: the original brand video plays at 2x speed before the logo moves to the navbar. Once per browser-tab session; skipped for reduced motion. #}
     <script>
         (function () {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             try {
-                if (sessionStorage.getItem('et_pl') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            } catch (e) { return; }
+                // Older versions marked failed attempts as seen. Only trust completed playback.
+                if (sessionStorage.getItem('et_pl_completed_v2')) return;
+            } catch (e) { /* Storage restrictions must not hide the intro. */ }
             document.documentElement.classList.add('pl-on');
         })();
     </script>
@@ -800,15 +802,8 @@
             var timers = [], done = false, flying = false, flight = null;
             var later = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
             function rememberPlayback() {
-                try { sessionStorage.setItem('et_pl', '1'); } catch (e) { }
+                try { sessionStorage.setItem('et_pl_completed_v2', '1'); } catch (e) { }
             }
-
-            // the video loads only when the preloader actually runs
-            source.src = source.getAttribute('data-src');
-            video.preload = 'auto';
-            video.load();
-            video.defaultPlaybackRate = SPEED; // the default rate too, so a reload keeps it
-            video.playbackRate = SPEED;
 
             function finish() {
                 if (done) return;
@@ -860,13 +855,26 @@
             video.addEventListener('playing', function () {
                 if (done || flying) return;
                 el.classList.add('is-playing');
-                rememberPlayback();
             });
-            video.addEventListener('ended', flyToNavbar);
+            video.addEventListener('ended', function () {
+                if (done || flying) return;
+                rememberPlayback();
+                flyToNavbar();
+            });
             video.addEventListener('error', flyToNavbar);
             source.addEventListener('error', flyToNavbar);
-            var play = video.play();
-            if (play && play.catch) play.catch(flyToNavbar);
+            // Attach media handlers before loading, including for a cached video.
+            video.muted = true;
+            video.defaultMuted = true;
+            video.preload = 'auto';
+            source.src = source.getAttribute('data-src');
+            try {
+                video.load();
+                video.defaultPlaybackRate = SPEED;
+                video.playbackRate = SPEED;
+                var play = video.play();
+                if (play && play.catch) play.catch(flyToNavbar);
+            } catch (e) { flyToNavbar(); }
             // Allow time to load and play the full original video before the logo transition.
             // Keep a fallback for failed or stalled playback.
             later(function () { if (video.currentTime < 0.1) flyToNavbar(); }, 5000);
