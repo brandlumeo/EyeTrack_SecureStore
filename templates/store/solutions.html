@@ -135,27 +135,97 @@
     @media (prefers-reduced-motion: reduce) {
         .solutions-hero-pill::before, .solutions-hero-bg { animation: none; }
         .solutions-hero-bg { transform: none; }
+        .solutions-hub .solutions-card .solutions-action,
+        .solutions-hub .solutions-card .solutions-action .bi,
+        .solutions-hub .solutions-card .solutions-sublink { transition: none; }
+        .solutions-hub .solutions-card .solutions-action:hover .bi { transform: none; }
     }
     .solutions-hub .solutions-section-heading { margin-bottom: 1.1rem; }
     .solutions-hub .solutions-section-heading h2 { color: var(--solutions-ink); letter-spacing: -.035em; }
     .solutions-hub .solutions-card { box-shadow: 0 .7rem 1.8rem #1839530d; }
     .solutions-hub .solutions-card h3 { color: var(--solutions-ink); font-size: 1.35rem; font-weight: 750; }
-    .solutions-hub .solutions-card .solutions-action {
+    .solutions-hub .solutions-card-footer { width: 100%; margin-top: auto; }
+    .solutions-hub .solutions-sublinks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        width: 100%;
+        margin-bottom: .85rem;
+    }
+    .solutions-hub .solutions-card .solutions-sublink {
         display: inline-flex;
         align-items: center;
-        gap: .5rem;
-        border-bottom: 1px solid #adc5e0;
-        padding-block: .25rem;
+        gap: .35rem;
+        padding: .42rem .8rem;
+        border: 1px solid var(--solutions-line);
+        border-radius: 999px;
+        background: #f8fbff;
+        color: var(--solutions-blue);
+        font-size: .8125rem;
+        font-weight: 600;
+        line-height: 1.25;
         text-decoration: none;
+        transition: background-color .18s ease, border-color .18s ease, color .18s ease;
     }
-    .solutions-hub .solutions-card .solutions-action .bi {
-        display: inline;
+    .solutions-hub .solutions-card .solutions-sublink .bi {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
         width: auto;
         height: auto;
+        border-radius: 0;
         background: transparent;
-        font-size: 1rem;
+        color: currentColor;
+        font-size: .72rem;
+        line-height: 1;
     }
-    .solutions-hub .solutions-card .solutions-action:hover { border-color: currentColor; }
+    .solutions-hub .solutions-card .solutions-sublink:hover {
+        background: #edf3fa;
+        border-color: #b8cde4;
+        color: var(--solutions-ink);
+    }
+    .solutions-hub .solutions-card .solutions-action {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        width: 100%;
+        min-height: 2.875rem;
+        padding: .7rem 1.05rem;
+        border: 1px solid #d0dfef;
+        border-radius: .75rem;
+        background: #edf3fa;
+        color: var(--solutions-ink);
+        font-size: .9375rem;
+        font-weight: 650;
+        line-height: 1.3;
+        text-decoration: none;
+        transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+    }
+    .solutions-hub .solutions-card .solutions-action .bi {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: auto;
+        height: auto;
+        border-radius: 0;
+        background: transparent;
+        color: currentColor;
+        font-size: 1rem;
+        line-height: 1;
+        transition: transform .18s ease;
+    }
+    .solutions-hub .solutions-card .solutions-action:hover {
+        background: #163767;
+        border-color: #163767;
+        color: #fff;
+        box-shadow: 0 .45rem 1rem rgba(20, 43, 75, .14);
+    }
+    .solutions-hub .solutions-card .solutions-action:hover .bi {
+        transform: translateX(3px);
+    }
     .solutions-hub .solutions-cta {
         display: flex;
         flex-wrap: wrap;
@@ -221,12 +291,21 @@
                     <li>See who’s at the door with a video door phone.</li>
                     <li>Manage entry with a compatible smart lock.</li>
                 </ul>
-                <div class="mt-auto">
-                    <a class="solutions-action" href="{% url 'home_security' %}">View home security plan <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-                    <div class="d-flex flex-wrap gap-3 mt-2 small">
-                        <a href="{% url 'products_by_category' 'homegate-automation' %}">Video door phones</a>
-                        <a href="{% url 'products_by_category' 'smart-locks' %}">Smart locks</a>
+                <div class="solutions-card-footer">
+                    <div class="solutions-sublinks">
+                        <a class="solutions-sublink" href="{% url 'products_by_category' 'homegate-automation' %}">
+                            <span>Video door phones</span>
+                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        </a>
+                        <a class="solutions-sublink" href="{% url 'products_by_category' 'smart-locks' %}">
+                            <span>Smart locks</span>
+                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        </a>
                     </div>
+                    <a class="solutions-action" href="{% url 'home_security' %}">
+                        <span>View home security plan</span>
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
                 </div>
             </section>
         </div>
@@ -240,7 +319,10 @@
                     <li>Plan recording storage around your needs.</li>
                     <li>Discuss cabling and mounting with an installer.</li>
                 </ul>
-                <a class="solutions-action mt-auto" href="{% url 'products_by_category' 'cctv-installation' %}">Browse CCTV cameras <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                <a class="solutions-action mt-auto" href="{% url 'products_by_category' 'cctv-installation' %}">
+                    <span>Browse CCTV cameras</span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
             </section>
         </div>
         <div class="col-md-6 col-lg-4">
@@ -253,7 +335,10 @@
                     <li>Explore biometric devices for staff access or attendance.</li>
                     <li>Plan CCTV coverage for shared areas.</li>
                 </ul>
-                <a class="solutions-action mt-auto" href="{% url 'products_by_category' 'biometric-devices' %}">Browse biometric devices <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                <a class="solutions-action mt-auto" href="{% url 'products_by_category' 'biometric-devices' %}">
+                    <span>Browse biometric devices</span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
             </section>
         </div>
         </div>
